@@ -7,165 +7,195 @@
 <meta name="description" content="Open resources for language teachers: applied linguistics, research literacy and AI literacy, by Achilleas Kostoulas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Palette and type taken from achilleaskostoulas.com (WordPress theme presets) */
   :root {
-    --bg: #faf8f4;
+    --base: #EBEBEF;        /* page background */
+    --base-2: #DCE0E6;      /* alternate panels */
     --surface: #ffffff;
-    --text: #1f2328;
-    --muted: #5b6168;
-    --line: #e4dfd6;
-    --accent: #1f4e79;
-    --accent-soft: #e8eef5;
-    --al: #8a4b1f;   --al-soft: #f6ece3;
-    --rl: #2f6b4f;   --rl-soft: #e4f1ea;
-    --ai: #4a3f8f;   --ai-soft: #ebe9f7;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16181b;
-      --surface: #1e2125;
-      --text: #e8e6e3;
-      --muted: #a4a9af;
-      --line: #2e3237;
-      --accent: #8fb8e0;
-      --accent-soft: #22303d;
-      --al: #e3a877;   --al-soft: #33261c;
-      --rl: #85c9a6;   --rl-soft: #1c2f26;
-      --ai: #b3aaf0;   --ai-soft: #27243d;
-    }
+    --contrast: #1C2930;    /* text, footer */
+    --contrast-2: #37505d;  /* header bar, buttons */
+    --contrast-3: #96A5B2;  /* quiet lines */
+    --muted: #4a5a64;
+    --line: #d3d8df;
+    --radius: 20px;
+    --font-body: "Jost", system-ui, sans-serif;
+    --font-head: "Inter", system-ui, sans-serif;
+    /* Topic colours, toned to sit with the slate palette */
+    --al: #9a5b3a;   --al-soft: #f1e6de;
+    --rl: #2f6b5e;   --rl-soft: #dfeeea;
+    --ai: #4f5a8c;   --ai-soft: #e3e6f2;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Inter", system-ui, sans-serif;
-    font-size: 17px;
-    line-height: 1.6;
+    background: var(--base);
+    color: var(--contrast);
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    line-height: 1.55;
   }
-  .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--contrast); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  .wide { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
 
-  header { padding: 64px 0 32px; border-bottom: 1px solid var(--line); }
+  /* Site header: the blog's rounded slate bar */
+  .site-header { padding-top: 0; }
+  .site-bar {
+    background: var(--contrast-2); color: var(--base);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 10px 20px 8px;
+  }
+  .site-title { margin: 0; font-size: 1.1rem; line-height: 1.3; }
+  .site-title a { color: var(--base); text-decoration: none; }
+  .site-title a:hover { text-decoration: underline; }
+  .site-tagline { margin: 0 0 6px; font-size: 1rem; line-height: 1.3; color: var(--base); }
+  .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .site-nav a {
+    color: var(--base); text-decoration: none; font-weight: 500; font-size: 1.2rem;
+  }
+  .site-nav a:hover, .site-nav a:focus-visible { text-decoration: underline; }
+  .site-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+  /* Page title, centred as on the blog's hub pages */
+  .hero { padding: 72px 0 40px; text-align: center; }
   .eyebrow {
-    font-size: 13px; font-weight: 600; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--accent); margin: 0 0 12px;
+    font-family: var(--font-head); font-size: 12px; font-weight: 500; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--contrast-2); margin: 0 0 18px;
   }
   h1 {
-    font-family: "Source Serif 4", Georgia, serif;
-    font-weight: 600; font-size: clamp(30px, 5vw, 42px);
-    line-height: 1.15; margin: 0 0 16px;
+    font-family: var(--font-head);
+    font-weight: 400; font-size: clamp(34px, 5.5vw, 52px);
+    line-height: 1.15; margin: 0 auto 20px; max-width: 18ch;
   }
-  header p { color: var(--muted); margin: 0; max-width: 60ch; }
+  .hero p.lede { color: var(--muted); margin: 0 auto; max-width: 56ch; }
 
   /* Section jump links */
-  .jump { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 15px; }
-  .jump a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-  .jump a:hover, .jump a:focus-visible { color: var(--accent); text-decoration: underline; }
+  .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 1.05rem; }
+  .jump a { color: var(--contrast); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .jump a:hover, .jump a:focus-visible { text-decoration: underline; }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .dot.al { background: var(--al); } .dot.rl { background: var(--rl); } .dot.ai { background: var(--ai); }
 
   /* Filter bar */
   .filters {
     position: sticky; top: 0; z-index: 5;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    background: color-mix(in srgb, var(--base) 94%, transparent);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    border-bottom: 1px solid var(--line);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
     padding: 14px 0;
   }
   .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .filter-row + .filter-row { margin-top: 10px; }
   .filter-label {
-    font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-    color: var(--muted); min-width: 52px;
+    font-family: var(--font-head); font-size: 11px; font-weight: 500; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--muted); min-width: 56px;
   }
   .chip {
-    font: inherit; font-size: 14px; font-weight: 500; line-height: 1;
-    color: var(--text); background: var(--surface);
-    border: 1px solid var(--line); border-radius: 999px;
+    font-family: var(--font-body); font-size: 15px; font-weight: 500; line-height: 1;
+    color: var(--contrast); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 4px;
     padding: 8px 14px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 7px;
     transition: border-color .15s, background .15s, color .15s;
   }
-  .chip:hover { border-color: var(--accent); }
-  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
-  .chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px var(--surface); }
+  .chip:hover { border-color: var(--contrast-2); }
+  .chip:focus-visible { outline: 2px solid var(--contrast-2); outline-offset: 2px; }
+  .chip[aria-pressed="true"] { background: var(--contrast-2); border-color: var(--contrast-2); color: var(--base); }
+  .chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px var(--base); }
   .search {
     flex: 1 1 200px; min-width: 0;
-    font: inherit; font-size: 15px; color: var(--text);
-    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
-    padding: 8px 12px;
+    font-family: var(--font-body); font-size: 16px; color: var(--contrast);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 9px 12px;
   }
-  .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-  .status { font-size: 14px; color: var(--muted); margin: 0; }
+  .search:focus { outline: 2px solid var(--contrast-2); outline-offset: 1px; border-color: var(--contrast-2); }
+  .status { font-size: 15px; color: var(--muted); margin: 0; }
   .reset {
-    font: inherit; font-size: 14px; color: var(--accent); background: none; border: 0;
+    font: inherit; font-size: 15px; color: var(--contrast-2); background: none; border: 0;
     padding: 0; cursor: pointer; text-decoration: underline; margin-left: 6px;
   }
 
-  main { padding: 16px 0 56px; }
-  .topic { padding-top: 40px; scroll-margin-top: 140px; }
-  .topic-head { border-left: 4px solid var(--c); padding-left: 16px; margin-bottom: 20px; }
+  main { padding: 16px 0 72px; }
+  .topic { padding-top: 48px; scroll-margin-top: 150px; }
+  .topic-head { border-left: 4px solid var(--c); padding-left: 18px; margin-bottom: 24px; }
   .topic h2 {
-    font-family: "Source Serif 4", Georgia, serif;
-    font-size: clamp(24px, 3.6vw, 30px); font-weight: 600; line-height: 1.2; margin: 0 0 6px;
+    font-family: var(--font-head);
+    font-size: clamp(26px, 3.8vw, 36px); font-weight: 400; line-height: 1.2; margin: 0 0 8px;
   }
-  .topic-head p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .topic-head p { margin: 0; color: var(--muted); max-width: 62ch; font-size: 1.1rem; }
   .topic.al { --c: var(--al); --c-soft: var(--al-soft); }
   .topic.rl { --c: var(--rl); --c-soft: var(--rl-soft); }
   .topic.ai { --c: var(--ai); --c-soft: var(--ai-soft); }
 
-  .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+  .cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .card {
     display: flex; flex-direction: column; text-decoration: none; color: inherit;
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 10px; padding: 22px 22px 18px;
+    background: var(--surface); border: 1px solid transparent;
+    border-radius: var(--radius); padding: 24px 24px 20px;
     transition: border-color .15s, transform .15s;
   }
   .card:hover, .card:focus-visible { border-color: var(--c); transform: translateY(-1px); outline: none; }
   .card:focus-visible { box-shadow: 0 0 0 2px var(--c); }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .tag {
-    font-size: 12px; font-weight: 600; color: var(--c); background: var(--c-soft);
-    padding: 3px 10px; border-radius: 999px;
+    font-family: var(--font-head); font-size: 11px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase;
+    color: var(--c); background: var(--c-soft);
+    padding: 4px 10px; border-radius: 4px;
   }
   .tag.project { color: var(--muted); background: transparent; border: 1px solid var(--line); }
   .card h3 {
-    font-family: "Source Serif 4", Georgia, serif;
-    font-size: 21px; font-weight: 600; line-height: 1.25; margin: 0 0 8px;
+    font-family: var(--font-head);
+    font-size: 22px; font-weight: 500; line-height: 1.3; margin: 0 0 10px;
   }
-  .card p { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
-  .go { margin-top: auto; font-weight: 600; color: var(--c); font-size: 15px; }
+  .card p { margin: 0 0 16px; color: var(--muted); font-size: 17px; line-height: 1.55; }
+  .go {
+    margin-top: auto; align-self: flex-start;
+    font-family: var(--font-head); font-size: 12px; font-weight: 500; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--c);
+  }
 
   .empty {
     margin-top: 40px; padding: 24px; text-align: center; color: var(--muted);
-    border: 1px dashed var(--line); border-radius: 10px;
+    border: 1px dashed var(--contrast-3); border-radius: var(--radius);
   }
 
   .note {
-    margin-top: 48px; padding: 16px 20px; border-left: 3px solid var(--accent);
-    background: var(--surface); border-radius: 0 8px 8px 0;
-    font-size: 15px; color: var(--muted);
+    margin-top: 56px; padding: 22px 26px;
+    background: var(--base-2); border-radius: var(--radius);
+    font-size: 16px; color: var(--contrast);
   }
   .section-note {
-    margin: 16px 0 0; padding: 12px 16px; font-size: 14px; line-height: 1.55; color: var(--muted);
-    background: var(--c-soft); border-radius: 8px;
+    margin: 18px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.55; color: var(--contrast);
+    background: var(--c-soft); border-radius: 12px;
   }
   .section-note a { color: var(--c); font-weight: 500; }
-  footer {
-    border-top: 1px solid var(--line); padding: 24px 0 40px;
-    font-size: 14px; color: var(--muted);
-  }
-  footer a { color: var(--accent); }
 
+  /* Footer: the blog's dark footer */
+  .site-footer { background: var(--contrast); color: var(--base); padding: 64px 0 40px; font-size: 15px; }
+  .site-footer a { color: var(--base); text-decoration: none; }
+  .site-footer a:hover, .site-footer a:focus-visible { text-decoration: underline; }
+  .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px; }
+  .footer-brand .name { font-size: 1.2rem; margin: 0 0 14px; }
+  .footer-brand p { margin: 0; max-width: 26ch; }
+  .site-footer h2 { font-family: var(--font-body); font-size: 1.2rem; font-weight: 600; margin: 0 0 14px; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; }
+  .site-footer li + li { margin-top: 8px; }
+  .footer-meta { margin-top: 48px; padding-top: 20px; border-top: 1px solid rgba(235,235,239,.15); color: var(--contrast-3); font-size: 14px; }
+
+  @media (max-width: 720px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; }
+  }
   @media (max-width: 560px) {
-    header { padding: 44px 0 24px; }
+    .site-nav a { font-size: 1.05rem; }
+    .hero { padding: 48px 0 28px; }
     .filter-label { min-width: 100%; }
     .filters { position: static; }
   }
@@ -176,18 +206,38 @@
 </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
+    <div class="wide">
+      <div class="site-bar">
+        <p class="site-title"><a href="https://achilleaskostoulas.com/">Achilleas Kostoulas</a></p>
+        <p class="site-tagline">Applied Linguistics &amp; Language Teacher Education</p>
+        <nav class="site-nav" aria-label="Site navigation">
+          <ul>
+            <li><a href="https://achilleaskostoulas.com/">About me</a></li>
+            <li><a href="https://achilleaskostoulas.com/publications/">Publications</a></li>
+            <li><a href="https://achilleaskostoulas.com/research/">Projects</a></li>
+            <li><a href="https://resources.achilleaskostoulas.com/" aria-current="page">Resources</a></li>
+            <li><a href="https://achilleaskostoulas.com/blog/">Blog</a></li>
+            <li><a href="https://achilleaskostoulas.com/podcast/">Podcast</a></li>
+            <li><a href="https://achilleaskostoulas.com/connect/">Connect</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
     <div class="wrap">
       <p class="eyebrow">Open resources</p>
       <h1>Resources for language teachers and teacher educators</h1>
-      <p>Interactive materials for study, reflection and professional development, developed alongside my work in applied linguistics and language teacher education.</p>
+      <p class="lede">Interactive materials for study, reflection and professional development, developed alongside my work in applied linguistics and language teacher education.</p>
       <ul class="jump" aria-label="Sections">
         <li><a href="#applied-linguistics"><span class="dot al" aria-hidden="true"></span>Applied Linguistics</a></li>
         <li><a href="#research-literacy"><span class="dot rl" aria-hidden="true"></span>Research Literacy</a></li>
         <li><a href="#ai-literacy"><span class="dot ai" aria-hidden="true"></span>AI Literacy</a></li>
       </ul>
     </div>
-  </header>
+  </div>
 
   <!-- Filter bar: hidden until the script runs, so the page works fully without JavaScript -->
   <div class="filters" id="filters" hidden>
@@ -324,10 +374,39 @@
     </div>
   </main>
 
-  <footer>
-    <div class="wrap">
-      © 2026 Achilleas Kostoulas | Applied Linguistics &amp; Language Teacher Education<br>
-      <a href="https://achilleaskostoulas.com">achilleaskostoulas.com</a>
+  <footer class="site-footer">
+    <div class="wide">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <p class="name"><a href="https://achilleaskostoulas.com/">Achilleas Kostoulas</a></p>
+          <p>Applied Linguistics &amp; Language Teacher Education</p>
+        </div>
+        <div>
+          <h2>About</h2>
+          <ul>
+            <li><a href="https://achilleaskostoulas.com/">About me</a></li>
+            <li><a href="https://achilleaskostoulas.com/blog/">Blog</a></li>
+            <li><a href="https://achilleaskostoulas.com/podcast/">Podcast</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Privacy</h2>
+          <ul>
+            <li><a href="https://achilleaskostoulas.com/privacy-policy/">Privacy Policy</a></li>
+            <li><a href="https://achilleaskostoulas.com/connect/">Contact Me</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Social</h2>
+          <ul>
+            <li><a href="https://www.facebook.com/AchilleasKostoulas/">Facebook</a></li>
+            <li><a href="https://www.linkedin.com/in/achilleaskostoulas/">LinkedIn</a></li>
+            <li><a href="https://bsky.app/profile/achilleask.bsky.social">BlueSky</a></li>
+            <li><a href="https://twitter.com/achilleask">Twitter/X</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© 2026 Achilleas Kostoulas unless otherwise stated</p>
     </div>
   </footer>
 
