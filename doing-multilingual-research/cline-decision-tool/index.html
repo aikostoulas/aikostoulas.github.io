@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenting one multilingual extract: a decision tool</title>
+<style>:root{color-scheme:light}</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jost@5/index.css">
+<style>
+  /* Palette and type from achilleaskostoulas.com (Twenty Twenty-Four, custom "Ice" styles) */
+  :root{
+    --base:#EBEBEF; --base-2:#DCE0E6; --ink:#1C2930; --ocean:#37505d; --slate:#466577;
+    --mist:#96A5B2; --azure:#cbd9e1; --line:#6E7F8C; --muted:#3f5561;
+    --warn-bg:#f1e6d2; --warn-line:#8a5a12;
+    --head:"Inter Variable","Inter",system-ui,sans-serif;
+    --body:"Jost Variable","Jost",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--base-2);line-height:1.6;font-size:1.08rem;overflow-x:clip}
+  h1,h2,h3{font-family:var(--head);line-height:1.2;letter-spacing:0}
+  a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:.15em}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+  header.top{max-width:1000px;margin:0 auto;padding:.6rem 1rem 0}
+  header.top .wrap{background:var(--ocean);color:#fff;border-radius:22px;padding:1.6rem clamp(1.2rem,4vw,2.4rem) 1.8rem}
+  header.top .site{font-size:1rem;margin:0}
+  header.top .site a{color:#fff;text-decoration:none}
+  header.top .tagline{font-size:.95rem;color:#dfe7ec;margin:0 0 1.4rem}
+  header.top h1{margin:0 0 .5rem;font-size:clamp(1.7rem,4.2vw,2.5rem);font-weight:600}
+  header.top p.intro{margin:0;color:#eef2f5;max-width:44rem}
+
+  main{max-width:1000px;margin:0 auto;padding:1.5rem 1rem}
+  section.card{background:var(--base);border-radius:22px;padding:clamp(1.1rem,3vw,2rem);margin:0 0 1.25rem}
+  section.card > h2{margin:0 0 .4rem;font-size:1.55rem;font-weight:600}
+  .lede{color:var(--muted);margin:0 0 1rem}
+  .note{background:var(--azure);border-radius:14px;padding:.9rem 1.1rem;margin:0 0 1.25rem}
+
+  fieldset.q{border:0;border-top:1px solid var(--mist);margin:0;padding:1.1rem 0}
+  fieldset.q:first-of-type{border-top:0;padding-top:.25rem}
+  fieldset.q legend{font-family:var(--head);font-weight:600;font-size:1.02rem;padding:0;margin-bottom:.2rem;float:left;width:100%}
+  fieldset.q legend .num{display:inline-block;min-width:1.8rem;color:var(--slate)}
+  .hint{clear:both;color:var(--muted);font-size:.97rem;margin:.15rem 0 .65rem 1.8rem}
+  .opts{clear:both;display:flex;flex-wrap:wrap;gap:.55rem;margin-left:1.8rem}
+  .opts span{white-space:nowrap}
+  .opts label{position:relative;cursor:pointer}
+  .opts input{position:absolute;opacity:0;width:1px;height:1px}
+  .opts span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem 1.15rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;min-width:5rem}
+  .opts input:checked + span{background:var(--ocean);border-color:var(--ocean);color:#fff}
+  .opts input:focus-visible + span{outline:2px solid var(--ink);outline-offset:3px}
+  .opts label:hover span{border-color:var(--ink)}
+  .progress{font-size:.95rem;color:var(--muted);margin-top:.5rem}
+
+  .warn{background:var(--warn-bg);border-left:5px solid var(--warn-line);padding:.85rem 1.1rem;border-radius:10px;margin:0 0 1.1rem}
+  .warn strong{display:block;font-family:var(--head);font-weight:600;margin-bottom:.15rem}
+
+  .positions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:0 0 .9rem}
+  @media (max-width:760px){.positions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:420px){.positions{grid-template-columns:1fr}}
+  .pos{position:relative}
+  .pos input{position:absolute;opacity:0;width:1px;height:1px}
+  .pos .box{display:block;height:100%;border:1.5px solid transparent;border-radius:14px;padding:.85rem .9rem;background:#fff;cursor:pointer}
+  .pos .box b{display:block;font-family:var(--head);font-weight:600;font-size:1rem}
+  .pos .box small{display:block;color:var(--muted);font-size:.9rem;margin-top:.25rem;line-height:1.4}
+  .pos .tag{display:none;width:max-content;font-size:.78rem;background:var(--base-2);border-radius:999px;padding:.1rem .6rem;margin-bottom:.4rem}
+  .pos.suggested .tag{display:block}
+  .pos.suggested .box{border-color:var(--ocean)}
+  .pos:hover .box{border-color:var(--line)}
+  .pos input:checked + .box{background:var(--ocean);border-color:var(--ocean);color:#fff}
+  .pos input:checked + .box small{color:#e3eaee}
+  .pos input:checked + .box .tag{background:#fff;color:var(--ink)}
+  .pos input:focus-visible + .box{outline:2px solid var(--ink);outline-offset:3px}
+  .cline{font-size:.88rem;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;margin:0 0 .2rem}
+  .reason{font-size:1.15rem;margin:0 0 .6rem}
+  .reason b{font-family:var(--head);font-weight:600}
+  ul.caveats{margin:.25rem 0 1.1rem;padding-left:1.2rem}
+  ul.caveats li{margin:.35rem 0}
+
+  .small-input{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-bottom:1rem}
+  @media (max-width:600px){.small-input{grid-template-columns:1fr}}
+  .field label{display:block;font-family:var(--head);font-weight:600;font-size:.95rem;margin-bottom:.3rem}
+  .field input[type=text]{width:100%;font:inherit;font-size:16px;padding:.6rem .75rem;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .stmt h3{font-weight:600;font-size:1.05rem;margin:1.2rem 0 .35rem}
+  .stmt h3 .edited{font-family:var(--body);font-weight:400;font-size:.8rem;background:var(--base-2);border-radius:999px;padding:.05rem .55rem;margin-left:.5rem;vertical-align:middle}
+  textarea{width:100%;font:inherit;font-size:16px;line-height:1.55;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:6.5rem;resize:vertical}
+
+  .btns{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.3rem}
+  button{font-family:var(--head);font-size:.75rem;text-transform:uppercase;letter-spacing:.1rem;padding:1rem 2.2rem;min-height:44px;border-radius:4px;border:1.5px solid var(--ocean);background:var(--ocean);color:#fff;cursor:pointer}
+  button:hover{background:var(--ink);border-color:var(--ink)}
+  button.secondary{background:transparent;color:var(--ocean)}
+  button.secondary:hover{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .status{min-height:1.5rem;font-size:.95rem;color:var(--muted);margin-top:.6rem}
+  .hidden{display:none !important}
+
+  footer{max-width:1000px;margin:1rem auto 0;padding:0 1rem 2rem}
+  footer .wrap{border-top:1px solid var(--mist);padding-top:1.4rem;font-size:.97rem}
+  footer .site{margin:0;font-size:1.05rem}
+  footer .site a{text-decoration:none}
+  footer .tagline{margin:0 0 .9rem;color:var(--muted)}
+  footer p{margin:.3rem 0}
+  #printView{display:none}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  @media print{
+    body{background:#fff;font-size:11pt;color:#000}
+    header.top, main, footer{display:none !important}
+    #printView{display:block}
+    #printView h1{font-family:var(--head);font-weight:600;font-size:18pt;margin:0 0 4pt}
+    #printView h2{font-family:var(--head);font-weight:600;font-size:13pt;margin:14pt 0 4pt;border-bottom:1px solid #999;padding-bottom:2pt}
+    #printView h3{font-family:var(--head);font-weight:600;font-size:11pt;margin:10pt 0 2pt}
+    #printView p, #printView li{margin:2pt 0;white-space:pre-wrap}
+    #printView .pv-warn{border:1px solid #000;padding:5pt 7pt;margin:6pt 0}
+    #printView .pv-foot{margin-top:16pt;font-size:9pt;color:#333}
+    #printView table{border-collapse:collapse;width:100%}
+    #printView td{border-bottom:1px solid #ccc;padding:3pt 4pt;vertical-align:top}
+    #printView td:last-child{width:22%;font-weight:700}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="site"><a href="https://achilleaskostoulas.com/">Achilleas Kostoulas</a></p>
+    <p class="tagline">Applied Linguistics &amp; Language Teacher Education</p>
+    <h1>Presenting one multilingual extract</h1>
+    <p class="intro">A decision tool for the <em>Doing multilingual research</em> series. Answer six questions about one extract from your data. You'll get a suggested position on the cline and a draft justification you can edit, copy and print.</p>
+  </div>
+</header>
+
+<main>
+  <p class="note">Work through this <strong>extract by extract</strong>, not once for the whole report. Nothing you type here is stored or sent anywhere, and it's gone when you close the page unless you copy or print it.</p>
+
+  <section class="card" aria-labelledby="qHead">
+    <h2 id="qHead">1. Your extract</h2>
+    <p class="lede">Choose “Not sure” if you can't answer yet. The tool will show you whether the answer would change the suggestion.</p>
+    <form id="qForm" onsubmit="return false">
+      <div id="questions"></div>
+    </form>
+    <p class="progress" id="progress" aria-live="polite"></p>
+  </section>
+
+  <section class="card hidden" id="resultCard" aria-labelledby="rHead">
+    <h2 id="rHead" tabindex="-1">2. Suggested representation</h2>
+    <div id="analysisWarn" class="warn hidden" role="alert">
+      <strong>Standardising should wait until after analysis.</strong>
+      Analyse the verbatim transcript first. Standardise only the version you prepare for sharing, once the analysis is done.
+    </div>
+    <p class="reason" id="reason" aria-live="polite"></p>
+    <ul class="caveats" id="caveats"></ul>
+    <p class="lede" style="margin-bottom:.5rem">You can choose a different position. The justification below will follow your choice.</p>
+    <div class="positions" role="radiogroup" aria-label="Representation for this extract" id="positions"></div>
+    <div class="cline" aria-hidden="true"><span>← closer to the original data</span><span>more readable, less transparent →</span></div>
+  </section>
+
+  <section class="card hidden" id="stmtCard" aria-labelledby="sHead">
+    <h2 id="sHead">3. Justification statement</h2>
+    <p class="lede">A draft for your methods section or a note under the extract. Fill in anything in [square brackets]. Your edits are kept if you change an answer above; use “Redraft” to start again from your answers.</p>
+    <div class="small-input">
+      <div class="field">
+        <label for="extractLabel">Extract label (optional)</label>
+        <input type="text" id="extractLabel" placeholder="e.g. Extract 4, Interview T3">
+      </div>
+      <div class="field">
+        <label for="langs">Languages in this extract (optional)</label>
+        <input type="text" id="langs" placeholder="e.g. Greek and English">
+      </div>
+    </div>
+    <fieldset class="q" id="aiQ" style="border-top:0;padding-top:0">
+      <legend>Did any AI tool transcribe, translate, summarise or edit this extract?</legend>
+      <div class="opts" style="margin-left:0;margin-top:.5rem">
+        <label><input type="radio" id="ai-yes" name="ai" value="yes"><span>Yes</span></label>
+        <label><input type="radio" id="ai-no" name="ai" value="no"><span>No</span></label>
+        <label><input type="radio" id="ai-unsure" name="ai" value="unsure"><span>Not sure</span></label>
+      </div>
+    </fieldset>
+
+    <div class="stmt" id="stmt"></div>
+
+    <div class="btns">
+      <button type="button" id="copyBtn">Copy statement</button>
+      <button type="button" id="printBtn" class="secondary">Print</button>
+      <button type="button" id="redraftBtn" class="secondary">Redraft from answers</button>
+      <button type="button" id="resetBtn" class="secondary">Start a new extract</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<div id="printView" aria-hidden="true"></div>
+
+<footer>
+  <div class="wrap">
+    <p class="site"><a href="https://achilleaskostoulas.com/">Achilleas Kostoulas</a></p>
+    <p class="tagline">Applied Linguistics &amp; Language Teacher Education</p>
+    <p>This tool accompanies <a href="https://achilleaskostoulas.com/2014/10/06/presenting-multilingual-data-some-options/">Presenting multilingual data</a>, part of the <a href="https://achilleaskostoulas.com/research-methodology-all/doing-multilingual-research/">Doing multilingual research</a> series.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const QUESTIONS = [
+    {id:"form",    text:"Does your argument depend on the original form of the extract?",
+     hint:"For example, the exact wording, code-switching, or non-standard features such as regional forms."},
+    {id:"stigma",  text:"Could showing the extract exactly as spoken expose the participant to stigma?",
+     hint:"For example, regional or non-standard forms that readers might judge, or features that could identify the speaker."},
+    {id:"many",    text:"Is this one of many similar extracts in different languages?",
+     hint:"Several participants make the same point, some in one language and some in another."},
+    {id:"space",   text:"Does your outlet allow space for both the original and a translation?",
+     hint:"Think of the word limit, and whether you can negotiate extra words or use an appendix."},
+    {id:"content", text:"Is the emphasis on what was said rather than how it was said?",
+     hint:"The point you are making rests on the content, not on wording or language choice."},
+    {id:"analysed",text:"Has the analysis of this extract already been done?",
+     hint:"Analysis should be carried out on the verbatim transcript."}
+  ];
+
+  const POSITIONS = {
+    verbatim:   {name:"Verbatim bilingual",       desc:"The original as spoken, with a translation alongside."},
+    standardised:{name:"Standardised",            desc:"Non-standard forms rendered in a standard variety, with a translation."},
+    single:     {name:"Single-language extract",  desc:"One extract stands for similar extracts in other languages."},
+    summarised: {name:"Summarised",               desc:"A condensed rendering in the language of the report."}
+  };
+  const ORDER = ["verbatim","standardised","single","summarised"];
+
+  const answers = {};
+  let suggested = null;
+  let chosen = null;
+  let userPicked = false;
+
+  const $ = (s, r=document) => r.querySelector(s);
+
+  // ---------- Build questions ----------
+  const qWrap = $("#questions");
+  QUESTIONS.forEach((q, i) => {
+    const fs = document.createElement("fieldset");
+    fs.className = "q";
+    fs.innerHTML =
+      `<legend id="lg-${q.id}"><span class="num">${i+1}.</span>${q.text}</legend>
+       <p class="hint" id="h-${q.id}">${q.hint}</p>
+       <div class="opts" aria-describedby="h-${q.id}">
+         <label><input type="radio" id="${q.id}-yes" name="${q.id}" value="yes"><span>Yes</span></label>
+         <label><input type="radio" id="${q.id}-no" name="${q.id}" value="no"><span>No</span></label>
+         <label><input type="radio" id="${q.id}-unsure" name="${q.id}" value="unsure"><span>Not sure</span></label>
+       </div>`;
+    qWrap.appendChild(fs);
+  });
+
+  // ---------- Build position chooser ----------
+  const posWrap = $("#positions");
+  ORDER.forEach(k => {
+    const p = POSITIONS[k];
+    const lab = document.createElement("label");
+    lab.className = "pos";
+    lab.id = "pos-" + k;
+    lab.innerHTML =
+      `<input type="radio" id="position-${k}" name="position" value="${k}">
+       <span class="box"><span class="tag">Suggested</span><b>${p.name}</b><small>${p.desc}</small></span>`;
+    posWrap.appendChild(lab);
+  });
+
+  // ---------- Decision logic ----------
+  function route(a){
+    const y = k => a[k] === "yes";
+    if (y("form")) return y("stigma") ? "standardised" : "verbatim";
+    if (y("stigma")) return "standardised";
+    if (y("many")) return "single";
+    if (y("content") || a.space === "no") return "summarised";
+    return "verbatim";
+  }
+
+  function reasonFor(pos, a){
+    const y = k => a[k] === "yes";
+    switch(pos){
+      case "verbatim":
+        return y("form")
+          ? "Your argument rests on the original form, so readers need to see it, with a translation alongside."
+          : "Space allows it, and showing original and translation together lets readers check your interpretation.";
+      case "standardised":
+        return "Showing the extract exactly could expose the participant to stigma, so protecting them comes first.";
+      case "single":
+        return "This extract is one of many making the same point, so one well-chosen extract can stand for the set.";
+      case "summarised":
+        return y("content")
+          ? "Your point rests on what was said, not how, so a condensed rendering is enough."
+          : "Space is tight and the argument does not depend on form, so a condensed rendering is the practical choice.";
+    }
+  }
+
+  function caveatsFor(pos, a){
+    const y = k => a[k] === "yes";
+    const out = [];
+    if (pos === "verbatim" && a.space === "no")
+      out.push("Space is tight. Negotiate extra words with the editor or examiners, or move the original to an appendix, rather than dropping it.");
+    if (pos === "standardised" && y("form"))
+      out.push("Your argument also depends on form. Keep the features it rests on, such as code-switching, and standardise only what could stigmatise or identify. If the argument rests on the stigmatising features themselves, consider whether another extract can carry it.");
+    if (pos === "standardised")
+      out.push("Say which standard you used and what changed (heading 2 and 3 below). Standardising a regional form also imposes someone's standard on the speaker.");
+    if (pos === "single")
+      out.push("Check that the extracts you present across the report reflect every language in your dataset. If language use goes with who participants are or what they think, favouring one language's data skews your findings (P3).");
+    if (pos === "summarised")
+      out.push("Readers can no longer check the data against your reading of it. Consider participant validation, a reflexive statement, and keeping the original available in an appendix or on request.");
+    if (pos !== "standardised" && pos !== "verbatim" && y("form"))
+      out.push("You said the argument depends on the original form. This position does not show it.");
+    return out;
+  }
+
+  function unsureEffects(a){
+    const notes = [];
+    QUESTIONS.forEach((q, i) => {
+      if (q.id === "analysed" || a[q.id] !== "unsure") return;
+      const alt = Object.assign({}, a, {[q.id]:"yes"});
+      const r = route(alt);
+      if (r !== route(a))
+        notes.push(`You're not sure about question ${i+1}. If the answer is yes, the suggestion becomes ${POSITIONS[r].name.toLowerCase()}.`);
+    });
+    return notes;
+  }
+
+  // ---------- Statement drafts ----------
+  const HEADS = [
+    {id:"why",      title:"Why this representation"},
+    {id:"standard", title:"Which standard or process was applied"},
+    {id:"changed",  title:"What changed"},
+    {id:"ai",       title:"Any AI-assisted step"}
+  ];
+  const edited = {why:false, standard:false, changed:false, ai:false};
+
+  function draft(pos, a){
+    const y = k => a[k] === "yes";
+    const label = ($("#extractLabel").value.trim() || "[extract label]");
+    const langs = ($("#langs").value.trim() || "[languages]");
+    const ai = (document.querySelector('input[name="ai"]:checked')||{}).value;
+    const d = {};
+
+    if (pos === "verbatim"){
+      d.why = y("form")
+        ? `${label} is presented verbatim in ${langs}, with an English translation alongside, because the argument depends on its original form: [name the features that matter, e.g. particular wording, code-switching, non-standard forms].`
+        : `${label} is presented verbatim in ${langs}, with an English translation alongside, so that readers can check the translation and interpretation against the original.`;
+      if (a.space === "no") d.why += ` To make space, [describe: an extended word allowance / the original placed in an appendix].`;
+      d.standard = `The extract was transcribed verbatim following [name the transcription conventions]. The English translation is [functional / literal], prepared by [who] and checked by [who / how].`;
+      d.changed = `The original wording is unchanged apart from [anonymisation of names and places]. [Note any omissions, marked in the extract with ellipses.]`;
+    }
+    if (pos === "standardised"){
+      d.why = `${label} is presented with non-standard forms rendered in [the standard variety], because reproducing them exactly could expose the participant to stigma.`;
+      if (y("form")) d.why += ` The features the argument depends on ([name them, e.g. code-switching]) were kept as spoken.`;
+      d.standard = `Non-standard forms were rendered in [the standard variety] with reference to [dictionary, grammar or other source]. ` +
+        (y("analysed")
+          ? `Standardisation was applied only to the version prepared for sharing, after analysis of the verbatim transcript was complete.`
+          : `[Complete after analysis: standardisation should be applied only to the version prepared for sharing, once analysis of the verbatim transcript is finished.]`);
+      d.changed = `The following forms were changed: [original form → standard form, for each]. The meaning [is unchanged / changed as follows: …]. [Anything else left as spoken, e.g. code-switching.]`;
+    }
+    if (pos === "single"){
+      d.why = `${label}, in [language], is presented as representative of [number] similar extracts in ${langs}, because they make the same point and presenting each of them would add length without adding evidence. Across the report, extracts were chosen so that [every language in the dataset] is represented.`;
+      d.standard = `Extracts were grouped by [theme or code]. This one was chosen because [criterion, e.g. it states the point most clearly]. [If translated: the translation is functional / literal, prepared by whom.]`;
+      d.changed = `The other [number] extracts in the set are not shown; they are available in [an appendix / on request]. This extract itself is [unchanged / changed as follows: …].`;
+    }
+    if (pos === "summarised"){
+      d.why = y("content")
+        ? `${label} is presented as a summary in English because the argument concerns what the participant said, not how they said it.`
+        : `${label} is presented as a summary in English because space did not allow the original and a translation, and the argument does not depend on its form.`;
+      d.standard = `The summary was written by [who] from the full transcript, following [describe the process]. It was checked through [participant validation / a second reader / comparison with the original].`;
+      d.changed = `The original wording, language choice and [other features, e.g. hesitations, code-switching, non-standard forms] are not shown. The original is available in [an appendix / on request].`;
+    }
+    if (ai === "yes")
+      d.ai = `[Tool and version] was used to [transcribe / translate / summarise / edit] this extract. The output was checked against the original by [who]. Corrections made: [e.g. readings the tool chose without flagging an ambiguity; regional or non-standard forms it flattened].`;
+    else if (ai === "no")
+      d.ai = `No AI-assisted tools were used to transcribe, translate, summarise or edit this extract.`;
+    else
+      d.ai = `[State whether any AI tool was used to transcribe, translate, summarise or edit this extract. If so, name the tool, say what it did, and how its output was checked.]`;
+    return d;
+  }
+
+  // ---------- Statement UI ----------
+  const stmt = $("#stmt");
+  HEADS.forEach(h => {
+    const wrap = document.createElement("div");
+    wrap.innerHTML =
+      `<h3 id="sh-${h.id}">${h.title}<span class="edited hidden" id="ed-${h.id}">edited</span></h3>
+       <label class="sr-only" for="ta-${h.id}">${h.title}</label>
+       <textarea id="ta-${h.id}" aria-labelledby="sh-${h.id}"></textarea>`;
+    stmt.appendChild(wrap);
+    const ta = $("#ta-" + h.id, wrap);
+    ta.addEventListener("input", () => { edited[h.id] = true; $("#ed-" + h.id).classList.remove("hidden"); autoGrow(ta); });
+  });
+
+  function autoGrow(ta){ ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 4, 100) + "px"; }
+
+  function fillStatement(force){
+    if (!chosen) return;
+    const d = draft(chosen, answers);
+    HEADS.forEach(h => {
+      const ta = $("#ta-" + h.id);
+      if (force || !edited[h.id]){
+        ta.value = d[h.id];
+        edited[h.id] = false;
+        $("#ed-" + h.id).classList.add("hidden");
+      }
+      autoGrow(ta);
+    });
+  }
+
+  // ---------- Update ----------
+  function answeredCount(){ return QUESTIONS.filter(q => answers[q.id]).length; }
+
+  function update(){
+    const n = answeredCount();
+    const progress = $("#progress");
+    if (n < QUESTIONS.length){
+      progress.textContent = `${n} of ${QUESTIONS.length} answered.`;
+      return;
+    }
+    progress.textContent = "All six answered. Your suggestion is below.";
+    const wasHidden = $("#resultCard").classList.contains("hidden");
+
+    suggested = route(answers);
+    if (!userPicked) chosen = suggested;
+
+    ORDER.forEach(k => {
+      $("#pos-" + k).classList.toggle("suggested", k === suggested);
+      $(`#pos-${k} input`).checked = (k === chosen);
+    });
+
+    const r = $("#reason");
+    r.innerHTML = `<b>${POSITIONS[chosen].name}.</b> ` + reasonFor(chosen, answers);
+    if (chosen !== suggested)
+      r.innerHTML += ` <span style="color:inherit;opacity:.8">(Suggested from your answers: ${POSITIONS[suggested].name.toLowerCase()}.)</span>`;
+
+    const cav = $("#caveats");
+    cav.innerHTML = "";
+    caveatsFor(chosen, answers).concat(unsureEffects(answers)).forEach(t => {
+      const li = document.createElement("li"); li.textContent = t; cav.appendChild(li);
+    });
+    cav.classList.toggle("hidden", !cav.children.length);
+
+    $("#analysisWarn").classList.toggle("hidden", answers.analysed === "yes");
+
+    $("#resultCard").classList.remove("hidden");
+    $("#stmtCard").classList.remove("hidden");
+    fillStatement(false);
+
+    if (wasHidden) $("#rHead").focus();
+  }
+
+  $("#qForm").addEventListener("change", e => {
+    if (e.target.name) { answers[e.target.name] = e.target.value; update(); }
+  });
+  posWrap.addEventListener("change", e => {
+    if (e.target.name === "position"){
+      chosen = e.target.value;
+      userPicked = (chosen !== suggested);
+      // a new position needs new wording for the position-specific headings
+      ["why","standard","changed"].forEach(k => { edited[k] = false; });
+      update();
+    }
+  });
+  document.querySelectorAll('input[name="ai"]').forEach(el =>
+    el.addEventListener("change", () => fillStatement(false)));
+  ["extractLabel","langs"].forEach(id =>
+    $("#" + id).addEventListener("input", () => fillStatement(false)));
+
+  // ---------- Copy / print / reset ----------
+  function statementText(){
+    const label = $("#extractLabel").value.trim();
+    let t = label ? `Justification for ${label}: ${POSITIONS[chosen].name}\n\n` : `Representation: ${POSITIONS[chosen].name}\n\n`;
+    HEADS.forEach(h => { t += `${h.title}\n${$("#ta-" + h.id).value.trim()}\n\n`; });
+    return t.trim();
+  }
+
+  function setStatus(msg){ const s = $("#status"); s.textContent = msg; setTimeout(() => { if (s.textContent === msg) s.textContent = ""; }, 4000); }
+
+  $("#copyBtn").addEventListener("click", () => {
+    const text = statementText();
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch(e) {}
+      document.body.removeChild(ta);
+      setStatus(ok ? "Statement copied." : "Couldn't copy automatically. Select the text in the boxes and copy it by hand.");
+    };
+    if (navigator.clipboard && window.isSecureContext)
+      navigator.clipboard.writeText(text).then(() => setStatus("Statement copied."), fallback);
+    else fallback();
+  });
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+  function buildPrint(){
+    if (!chosen) return;
+    const label = $("#extractLabel").value.trim();
+    const langs = $("#langs").value.trim();
+    const lbl = {yes:"Yes", no:"No", unsure:"Not sure"};
+    let h = `<h1>Presenting one multilingual extract</h1>`;
+    if (label || langs) h += `<p>${esc(label)}${label && langs ? " · " : ""}${esc(langs)}</p>`;
+    h += `<h2>Answers</h2><table>`;
+    QUESTIONS.forEach((q,i) => { h += `<tr><td>${i+1}. ${esc(q.text)}</td><td>${lbl[answers[q.id]] || "—"}</td></tr>`; });
+    h += `</table>`;
+    h += `<h2>Representation: ${esc(POSITIONS[chosen].name)}</h2><p>${esc(reasonFor(chosen, answers))}</p>`;
+    if (chosen !== suggested) h += `<p>Suggested from the answers: ${esc(POSITIONS[suggested].name)}.</p>`;
+    if (answers.analysed !== "yes") h += `<p class="pv-warn"><strong>Standardising should wait until after analysis.</strong> Analyse the verbatim transcript first; standardise only the version prepared for sharing.</p>`;
+    const cv = caveatsFor(chosen, answers).concat(unsureEffects(answers));
+    if (cv.length) h += `<ul>${cv.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`;
+    h += `<h2>Justification statement</h2>`;
+    HEADS.forEach(x => { h += `<h3>${esc(x.title)}</h3><p>${esc($("#ta-" + x.id).value.trim())}</p>`; });
+    h += `<p class="pv-foot">From the <em>Doing multilingual research</em> series, achilleaskostoulas.com: Presenting multilingual data.</p>`;
+    $("#printView").innerHTML = h;
+  }
+  window.addEventListener("beforeprint", buildPrint);
+  $("#printBtn").addEventListener("click", () => {
+    buildPrint();
+    try { window.print(); } catch(e) { setStatus("Printing isn't available here. Use your browser's Print command, or copy the statement instead."); }
+  });
+
+  // Two-step confirmation inside the page (no browser dialogs)
+  function armed(btn, prompt, action){
+    const original = btn.textContent;
+    let timer = null;
+    btn.addEventListener("click", () => {
+      if (btn.dataset.armed === "1"){
+        clearTimeout(timer); btn.dataset.armed = ""; btn.textContent = original;
+        action(); return;
+      }
+      btn.dataset.armed = "1"; btn.textContent = "Click again to confirm";
+      setStatus(prompt);
+      timer = setTimeout(() => { btn.dataset.armed = ""; btn.textContent = original; }, 5000);
+    });
+  }
+
+  armed($("#redraftBtn"), "This replaces your edits with a fresh draft. Click again to confirm.", () => {
+    fillStatement(true);
+    setStatus("Statement redrafted from your answers.");
+  });
+
+  armed($("#resetBtn"), "This clears all answers and the statement. Copy or print anything you want to keep, then click again.", () => {
+    document.querySelectorAll('input[type=radio]').forEach(el => el.checked = false);
+    $("#extractLabel").value = ""; $("#langs").value = "";
+    Object.keys(answers).forEach(k => delete answers[k]);
+    Object.keys(edited).forEach(k => { edited[k] = false; $("#ed-" + k).classList.add("hidden"); });
+    HEADS.forEach(h => $("#ta-" + h.id).value = "");
+    suggested = chosen = null; userPicked = false;
+    $("#resultCard").classList.add("hidden"); $("#stmtCard").classList.add("hidden");
+    $("#printView").innerHTML = "";
+    update();
+    window.scrollTo({top:0, behavior:"smooth"});
+    $('input[name="form"]').focus();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
