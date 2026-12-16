@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consent language planner</title>
+<meta name="claude:search" content="An interactive planner for teachers preparing consent documents for research in multilingual classrooms. Users add participant groups and the languages available to each, answer five yes, no or unsure questions per pairing, and get a colour-flagged grid of groups by languages with a printable summary. A research ethics worksheet and decision grid in slate blue and grey, styled like the author's blog.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jost@5.3.1/index.css">
+<style>
+/* Palette and type follow achilleaskostoulas.com (Twenty Twenty-Four, custom styles): Base #EBEBEF, Base/Two #DCE0E6, Contrast #1C2930, Contrast/Two #37505d, Contrast/Three #96A5B2; Inter headings at 400, Jost body. */
+:root{color-scheme:light dark;--bg:light-dark(#EBEBEF,#1C2930);--bg2:light-dark(#DCE0E6,#243540);--card:light-dark(#F7F7F9,#20303a);--ink:light-dark(#1C2930,#EBEBEF);--ink2:light-dark(#37505d,#c3ccd4);--mut:light-dark(#37505d,#96A5B2);--line:light-dark(#c9d0d8,#37505d);--btn:light-dark(#37505d,#DCE0E6);--btn-ink:light-dark(#fff,#1C2930);--btn-h:light-dark(#1C2930,#fff);
+--c-bg:light-dark(#f6e1de,#4a2622);--c-ink:light-dark(#8a2418,#f5b8ad);--k-bg:light-dark(#f4ead0,#3f3518);--k-ink:light-dark(#6a4c00,#ecd38c);--p-bg:light-dark(#d6e3ec,#2a4352);--p-ink:light-dark(#22475c,#b9d6e8);--r-bg:light-dark(#e2e1ef,#2f2f4f);--r-ink:light-dark(#3b3a78,#c9c8f2);--o-bg:light-dark(#DCE0E6,#2b3c47);--o-ink:light-dark(#37505d,#c3ccd4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Jost Variable","Jost",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Variable","Inter",system-ui,sans-serif;font-weight:400;letter-spacing:0;margin:0}
+h1,h2{line-height:1.2}h3,h4{line-height:1.3}
+a{color:var(--ink);text-underline-offset:.2em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scroll{overflow-x:auto}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.site{border-bottom:1px solid var(--line)}
+.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px}
+.site a{font-family:"Inter Variable","Inter",sans-serif;font-size:17px;text-decoration:none}
+.site a:hover{text-decoration:underline}
+.site span{font-size:15px;color:var(--mut)}
+.top{background:var(--bg2);padding:48px 0 40px}
+.top .kick{margin:0 0 12px;color:var(--mut);font-size:15px}
+.top h1{font-size:clamp(34px,5.5vw,48px)}
+.top .lede{max-width:64ch;font-size:19px;margin:16px 0 0;color:var(--ink2)}
+.top .priv{max-width:64ch;margin:16px 0 0;padding-left:14px;border-left:2px solid var(--ink2);font-size:16px;color:var(--mut)}
+</style>
+<div class="site"><div class="wrap"><a href="https://achilleaskostoulas.com/">Achilleas Kostoulas</a><a href="https://resources.achilleaskostoulas.com/#research-literacy">Digital resources</a></div></div>
+<header class="top">
+  <div class="wrap">
+    <p class="kick">Doing multilingual research · Obtaining informed consent</p>
+    <h1>Consent language planner</h1>
+    <p class="lede">List the groups you need consent from and the languages you could use with each. Answer five questions for every group and language, and the grid shows where a choice needs more thought before you write your documents.</p>
+    <p class="priv">Nothing you type is stored or sent anywhere. It is cleared when you close the page, so print or copy your summary to keep it.</p>
+  </div>
+</header>
+
+<style>
+main{padding:28px 0 8px}
+.step{padding:26px 0;border-bottom:1px solid var(--line)}
+.step h2{font-size:clamp(26px,3.6vw,32px);display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.num{font-size:15px;font-weight:500;border:1px solid var(--ink2);color:var(--ink2);border-radius:50%;width:32px;height:32px;display:inline-grid;place-items:center;flex:none;transform:translateY(-4px)}
+.intro{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.note{background:var(--bg2);border-left:2px solid var(--ink2);padding:10px 14px;margin:0 0 18px;font-size:16px}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px 24px;margin-bottom:12px}
+label.top-l{display:block;font-weight:500;margin-bottom:6px}
+.inline{display:flex;gap:8px}
+input[type=text],textarea{width:100%;font-size:16px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+textarea{min-height:64px;resize:vertical}
+.btn{min-height:44px;padding:0 1.6rem;border-radius:4px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);font-family:"Inter Variable","Inter",sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.1rem;cursor:pointer;flex:none}
+.btn:hover{background:var(--btn-h);border-color:var(--btn-h)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--bg2);border-color:var(--ink)}
+.btn.warn{border-color:var(--c-ink);color:var(--c-ink)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 22px;font-size:16px;color:var(--mut)}
+.quick button{min-height:44px;padding:0 14px;border-radius:4px;border:1px dashed var(--ink2);background:transparent;color:var(--ink);cursor:pointer}
+.quick button:hover{background:var(--bg2)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:18px}
+.group{border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--card)}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ghead h3{font-size:19px}
+.x{min-height:44px;padding:0 10px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:15px}
+.chips{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:2px;background:var(--bg2);border-radius:4px;padding-left:12px;font-size:16px}
+.chip button{min-width:40px;min-height:40px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;border-radius:50%}
+.empty{color:var(--mut);font-size:15px;margin:0}
+</style>
+<main class="wrap">
+<section class="step" id="setup" aria-labelledby="h-setup">
+  <h2 id="h-setup"><span class="num" aria-hidden="true">1</span>Groups and languages</h2>
+  <p class="intro">Add each group of participants, then the languages you could use with them. List only the languages that are realistically available for that group.</p>
+  <p class="note" id="sample-note" hidden>Sample groups from the post's example are loaded so you can see how the planner works. Remove them, or clear everything to start your own.</p>
+  <div class="forms">
+    <form id="f-group">
+      <label class="top-l" for="in-group">Add a participant group</label>
+      <div class="inline"><input id="in-group" type="text" autocomplete="off" placeholder="e.g. Parents and carers"><button class="btn" type="submit">Add group</button></div>
+    </form>
+    <form id="f-all">
+      <label class="top-l" for="in-all">Add a language to every group</label>
+      <div class="inline"><input id="in-all" type="text" autocomplete="off" placeholder="e.g. Greek"><button class="btn ghost" type="submit">Add to all</button></div>
+    </form>
+  </div>
+  <div class="quick" id="quick"></div>
+  <div class="groups" id="groups"></div>
+  <button type="button" class="btn ghost warn" id="clear">Clear everything</button>
+</section>
+
+<style>
+.props{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px;max-width:82ch}
+.props li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;font-size:16px}
+.ptag{font-family:"Inter Variable","Inter",sans-serif;font-weight:600;color:var(--ink2);font-size:14px}
+.props .ptag{padding-top:2px}
+.props b{display:block;font-weight:500;font-size:17px}
+.props span.m{color:var(--mut)}
+.qgroup{margin:24px 0 0}
+.qgroup>h3{font-size:21px;margin-bottom:10px}
+.pair{border:1px solid var(--line);border-radius:4px;margin-bottom:10px;background:var(--card)}
+.pair summary{cursor:pointer;min-height:52px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-family:"Inter Variable","Inter",sans-serif;font-size:17px}
+.pair summary .prog{font-family:"Jost Variable","Jost",sans-serif;font-size:15px;color:var(--mut)}
+.pair summary .prog.done{color:var(--ink)}
+.pbody{padding:2px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 22px}
+.q{border:0;margin:0;padding:6px 0 0}
+.q legend{padding:0;margin-bottom:8px;font-size:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;width:max-content;max-width:100%;background:var(--bg)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{min-height:44px;min-width:76px;padding:0 14px;display:grid;place-items:center;cursor:pointer;font-size:16px;border-left:1px solid var(--line)}
+.seg label:first-of-type{border-left:0}
+.seg label:hover{background:var(--bg2)}
+.seg input:checked+label{background:var(--btn);color:var(--btn-ink);font-weight:500}
+.seg input:focus-visible+label{outline:2px solid var(--ink);outline-offset:-4px}
+.remind{margin:8px 0 0;font-size:15px;background:var(--p-bg);color:var(--p-ink);padding:6px 10px;border-radius:4px}
+.nwrap{grid-column:1/-1}
+.nwrap label{display:block;font-size:16px;font-weight:500;margin-bottom:4px}
+</style>
+<section class="step" id="questions" aria-labelledby="h-q">
+  <h2 id="h-q"><span class="num" aria-hidden="true">2</span>Five questions for each pairing</h2>
+  <p class="intro">Each question is tied to one of the post's five propositions. "Unsure" is a useful answer: it marks something to find out before you finalise the documents.</p>
+  <ol class="props" id="props"></ol>
+  <div id="qs"></div>
+</section>
+
+<style>
+#gridwrap{border:1px solid var(--line);border-radius:4px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:var(--ink2);color:var(--bg);font-family:"Inter Variable","Inter",sans-serif;font-weight:500;font-size:15px;white-space:nowrap}
+tbody th{background:var(--bg2);font-weight:500;min-width:130px}
+td{min-width:150px}
+tr:last-child>*{border-bottom:0}
+.cell{display:flex;flex-wrap:wrap;gap:5px}
+.b{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-family:"Inter Variable","Inter",sans-serif;font-size:13px;font-weight:600;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.b.concern{background:var(--c-bg);color:var(--c-ink)}
+.b.check{background:var(--k-bg);color:var(--k-ink)}
+.b.pilot{background:var(--p-bg);color:var(--p-ink)}
+.b.rule{background:var(--r-bg);color:var(--r-ink)}
+.b.ok{background:var(--o-bg);color:var(--o-ink)}
+.na,.cprog{color:var(--mut);font-size:13px}
+.cprog{flex-basis:100%}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-size:15px;color:var(--mut);align-items:center}
+</style>
+<section class="step" id="results" aria-labelledby="h-g">
+  <h2 id="h-g"><span class="num" aria-hidden="true">3</span>Grid</h2>
+  <p class="intro">Groups down the side, languages across the top. The grid updates as you answer.</p>
+  <div class="scroll" id="gridwrap" role="region" aria-labelledby="h-g" tabindex="0"><table id="grid"></table></div>
+  <p class="key"><span><span class="b concern">!</span> concern</span><span><span class="b check">?</span> to check</span><span><span class="b pilot">Pilot</span> a translation to pilot</span><span><span class="b rule">Rule</span> an institutional rule applies</span><span>The summary below gives the action for each flag.</span></p>
+</section>
+
+<style>
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;margin-bottom:16px}
+.meta label{display:block;font-weight:500;margin-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.amsg{font-size:15px;color:var(--mut);flex-basis:100%}
+#sum{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,28px)}
+.sumhead{margin-bottom:16px}
+.sumhead .st{font-family:"Inter Variable","Inter",sans-serif;font-size:26px;margin:0}
+.sumhead p{margin:2px 0;color:var(--mut)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 24px}
+.fig{background:var(--bg2);border-radius:4px;padding:12px 14px}
+.fig b{display:block;font-family:"Inter Variable","Inter",sans-serif;font-weight:300;font-size:38px;line-height:1.05;color:var(--ink)}
+.fig span{font-size:15px;color:var(--mut)}
+.sg{margin:0 0 20px;break-inside:avoid}
+.sg>h3{font-size:20px;padding-bottom:6px;border-bottom:1px solid var(--ink2);margin-bottom:8px}
+.sl{padding:8px 0 10px;border-bottom:1px solid var(--line);break-inside:avoid}
+.sl h4{font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.sl h4 span{font-family:"Jost Variable","Jost",sans-serif;font-size:15px;color:var(--mut)}
+.sl ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.sl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;font-size:16px;align-items:start}
+.sl li .b{justify-content:center}
+.snote{margin:8px 0 0;font-size:16px}
+.pkey{display:none}
+</style>
+<section class="step" id="summary" aria-labelledby="h-s">
+  <h2 id="h-s"><span class="num" aria-hidden="true">4</span>Summary</h2>
+  <p class="intro">Add a project title if you want it on the printout. Use the summary when you draft your documents and your ethics application.</p>
+  <div class="meta">
+    <div><label for="in-proj">Project title (optional)</label><input id="in-proj" type="text" autocomplete="off"></div>
+    <div><label for="in-auth">Researcher (optional)</label><input id="in-auth" type="text" autocomplete="off"></div>
+  </div>
+  <div class="acts">
+    <button type="button" class="btn" id="print">Print or save as PDF</button>
+    <button type="button" class="btn ghost" id="copy">Copy summary as text</button>
+    <p class="amsg" id="amsg" role="status"></p>
+  </div>
+  <div id="sum"></div>
+</section>
+</main>
+
+<style>
+footer{background:var(--bg2);color:var(--mut);padding:28px 0;margin-top:28px;font-size:16px}
+footer p{margin:4px 0}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--card:#fff}
+  body{font-size:11pt}
+  #sum{border:0;padding:0}
+  .site,.top,#setup,#questions,.meta,.acts,#summary>.intro,#results>.intro,footer .nop{display:none!important}
+  main{padding:0}
+  .step{border:0;padding:0 0 14pt}
+  .num{display:none}
+  .scroll{overflow:visible}
+  thead th{background:#eee!important;color:#000!important}
+  tbody th{background:#f6f6f6!important}
+  .pkey{display:block;font-size:10pt;margin-top:12pt}
+  .pkey p{margin:2pt 0}
+  footer{background:none;color:#333;margin:0;padding:8pt 0 0;border-top:1px solid #999}
+  footer a{color:#000}
+}
+</style>
+<footer>
+  <div class="wrap">
+    <p>From <a id="post-link" href="https://achilleaskostoulas.com/2014/09/15/researching-multilingually-obtaining-consent/">Obtaining informed consent</a>, part of the <i>Doing multilingual research</i> series on achilleaskostoulas.com.</p>
+  </div>
+</footer>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+{
+const P=[
+ {k:'p1',q:'Can this group read formal documents in this language comfortably?',t:'Linguistic accessibility is more than comprehension.',m:'Participants can understand a document and still find its language, register or literacy demands intimidating or alienating.'},
+ {k:'p2',q:'Could using it seem patronising or exclusionary?',t:'Language choice communicates social positioning.',m:'The language a researcher uses tells participants how they are seen, and can read as respect, condescension or exclusion.'},
+ {k:'p3',q:'Would offering it single anyone out?',t:'Linguistic accommodation can reproduce inequality.',m:'Providing a separate language can single some participants out; withholding it shifts the burden of understanding onto them or onto others.'},
+ {k:'p4',q:'Will it be a translation of a document written in another language?',t:'Translated consent documents need functional equivalence.',m:'A translation should have the same effect on its readers as the original, which can require different wording or register.'},
+ {k:'p5',q:'Does an institutional rule require or forbid it?',t:'Consent procedures must reconcile competing institutional and ethical demands.',m:"Language policies, ethics review and supervision can pull against participants' needs; the procedure has to answer to both, and the trade-offs should be visible."}
+];
+const FL={
+ p1:{no:['concern','!','Not comfortable with formal documents in this language. Plan how to reach this group directly, rather than relying on someone else to explain the documents.'],unsure:['check','?','Check whether this group reads formal documents comfortably in this language, not only whether they speak it.']},
+ p2:{yes:['concern','!','Could read as patronising or exclusionary. Consider what this choice tells the group about how you see them.'],unsure:['check','?','Ask someone from this group how this choice would come across.']},
+ p3:{yes:['concern','!','Offering it may single people out. Weigh this against withholding it, and who would then carry the burden of understanding.'],unsure:['check','?','Check whether offering it would make some participants visible to others.']},
+ p4:{yes:['pilot','Pilot','A translation. Pilot it with one or two readers from this group, and adjust register as well as vocabulary.'],unsure:['check','?','Decide which version is the original, and plan to pilot any translation.']},
+ p5:{yes:['rule','Rule',"An institutional rule applies. Note what it requires or forbids, and how you reconcile it with participants' needs in your ethics application."],unsure:['check','?','Check the institutional rules on language rather than assuming them.']}
+};
+const ANS=['yes','no','unsure'];
+const SUGG=['Students','Parents and carers','Colleagues','School leaders'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let S;
+const nid=()=>'x'+(++S.uid);
+const key=(g,l)=>g.id+'-'+l.id;
+const say=t=>{$('live').textContent='';setTimeout(()=>$('live').textContent=t,30)};
+
+function sample(){
+  S={uid:0,groups:[],answers:{},notes:{},project:'',author:'',sample:true};
+  [['Students',['English','Greek']],['Parents and carers',['Greek','Albanian']],['Colleagues',['English','Greek']]]
+    .forEach(([n,ls])=>S.groups.push({id:nid(),name:n,langs:ls.map(l=>({id:nid(),name:l}))}));
+}
+function flags(g,l){
+  const a=S.answers[key(g,l)]||{};
+  return P.map((p,i)=>{const f=FL[p.k][a[p.k]];return f?{p:'P'+(i+1),lvl:f[0],sym:f[1],text:f[2]}:null}).filter(Boolean);
+}
+const done=(g,l)=>{const a=S.answers[key(g,l)]||{};return P.filter(p=>a[p.k]).length};
+const badge=f=>`<span class="b ${f.lvl}">${f.p} ${f.sym}${f.sym==='!'?'<span class="sr"> concern</span>':f.sym==='?'?'<span class="sr"> to check</span>':''}</span>`;
+
+function renderSetup(){
+  $('sample-note').hidden=!S.sample;
+  const have=new Set(S.groups.map(g=>g.name.toLowerCase()));
+  const q=SUGG.filter(s=>!have.has(s.toLowerCase()));
+  $('quick').innerHTML=q.length?'<span>Quick add:</span>'+q.map(s=>`<button type="button" data-act="quick" data-name="${esc(s)}">+ ${esc(s)}</button>`).join(''):'';
+  $('groups').innerHTML=S.groups.length?S.groups.map(g=>`<div class="group">
+    <div class="ghead"><h3>${esc(g.name)}</h3><button type="button" class="x" data-act="rmg" data-g="${g.id}" aria-label="Remove group ${esc(g.name)}">Remove</button></div>
+    <ul class="chips" aria-label="Languages for ${esc(g.name)}">${g.langs.map(l=>`<li class="chip">${esc(l.name)}<button type="button" data-act="rml" data-g="${g.id}" data-l="${l.id}" aria-label="Remove ${esc(l.name)} from ${esc(g.name)}">×</button></li>`).join('')||'<li class="empty">No languages yet</li>'}</ul>
+    <form class="inline" data-g="${g.id}"><label class="sr" for="l-${g.id}">Add a language for ${esc(g.name)}</label><input id="l-${g.id}" type="text" autocomplete="off" placeholder="Add a language"><button class="btn" type="submit">Add</button></form>
+  </div>`).join(''):'<p class="empty">Add a participant group to begin.</p>';
+}
+
+function renderQuestions(){
+  const gs=S.groups.filter(g=>g.langs.length);
+  $('qs').innerHTML=gs.length?gs.map(g=>`<div class="qgroup"><h3>${esc(g.name)}</h3>${g.langs.map(l=>{
+    const k=key(g,l),a=S.answers[k]||{},n=done(g,l);
+    return `<details class="pair" ${n<5?'open':''}><summary>${esc(l.name)} <span class="prog${n===5?' done':''}" id="pg-${k}">${n} of 5 answered</span></summary><div class="pbody">
+      ${P.map((p,i)=>`<fieldset class="q"><legend><span class="ptag">P${i+1}</span> ${esc(p.q)}</legend><div class="seg">${ANS.map(v=>`<input type="radio" id="${k}-${p.k}-${v}" name="${k}-${p.k}" value="${v}" data-k="${k}" data-p="${p.k}"${a[p.k]===v?' checked':''}><label for="${k}-${p.k}-${v}">${cap(v)}</label>`).join('')}</div>${p.k==='p4'?`<p class="remind" id="rm-${k}"${a.p4==='yes'?'':' hidden'}>Pilot the translated version with one or two readers from ${esc(g.name.toLowerCase())} before you use it.</p>`:''}</fieldset>`).join('')}
+      <div class="nwrap"><label for="n-${k}">Notes for ${esc(g.name)} · ${esc(l.name)} (optional)</label><textarea id="n-${k}" data-note="${k}" rows="2">${esc(S.notes[k]||'')}</textarea></div>
+    </div></details>`}).join('')}</div>`).join(''):'<p class="empty">Add at least one language to a group to see its questions.</p>';
+}
+
+function renderGrid(){
+  const cols=[],names=new Map();
+  S.groups.forEach(g=>g.langs.forEach(l=>{const c=l.name.toLowerCase();if(!names.has(c)){names.set(c,l.name);cols.push(c)}}));
+  if(!S.groups.length||!cols.length){$('grid').innerHTML='<tbody><tr><td class="na">The grid appears once you have at least one group with a language.</td></tr></tbody>';return}
+  $('grid').innerHTML=`<thead><tr><th scope="col">Group</th>${cols.map(c=>`<th scope="col">${esc(names.get(c))}</th>`).join('')}</tr></thead><tbody>${S.groups.map(g=>`<tr><th scope="row">${esc(g.name)}</th>${cols.map(c=>{
+    const l=g.langs.find(x=>x.name.toLowerCase()===c);
+    if(!l)return '<td><span class="na">Not listed</span></td>';
+    const fl=flags(g,l),n=done(g,l);
+    const b=fl.length?fl.map(badge).join(''):n===5?'<span class="b ok">No flags</span>':'';
+    return `<td><div class="cell">${b}${n<5?`<span class="cprog">${n}/5 answered</span>`:''}</div></td>`;
+  }).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function stats(){
+  let pairs=0,full=0;const c={concern:0,check:0,pilot:0,rule:0};
+  S.groups.forEach(g=>g.langs.forEach(l=>{pairs++;if(done(g,l)===5)full++;flags(g,l).forEach(f=>c[f.lvl]++)}));
+  return {pairs,full,...c};
+}
+const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+function status(g,l){const n=done(g,l),fl=flags(g,l);return n<5?plural(5-n,'question')+' unanswered'+(fl.length?' · '+plural(fl.length,'flag'):''):fl.length?plural(fl.length,'flag'):'No flags'}
+
+function renderSummary(){
+  const s=stats();
+  const figs=[[s.pairs,'group–language pairings'],[s.concern,'concerns'],[s.check,'things to check'],[s.pilot,'translations to pilot'],[s.rule,'institutional rules']];
+  $('sum').innerHTML=`<div class="sumhead"><p class="st">Consent language plan</p>${S.project?`<p><b>${esc(S.project)}</b></p>`:''}${S.author?`<p>${esc(S.author)}</p>`:''}<p>${today()} · ${s.full} of ${s.pairs} pairings fully answered</p></div>
+  <div class="figs">${figs.map(([n,t])=>`<div class="fig"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+  ${S.groups.map(g=>`<div class="sg"><h3>${esc(g.name)}</h3>${g.langs.length?g.langs.map(l=>{const fl=flags(g,l),nt=S.notes[key(g,l)];
+    return `<div class="sl"><h4>${esc(l.name)} <span>${status(g,l)}</span></h4>${fl.length?`<ul>${fl.map(f=>`<li>${badge(f)}<span>${esc(f.text)}</span></li>`).join('')}</ul>`:''}${nt?`<p class="snote"><b>Note:</b> ${esc(nt)}</p>`:''}</div>`}).join(''):'<p class="empty">No languages listed yet.</p>'}</div>`).join('')||'<p class="empty">Nothing to summarise yet.</p>'}
+  <div class="pkey"><p><b>Propositions</b></p>${P.map((p,i)=>`<p>P${i+1}: ${esc(p.t)}</p>`).join('')}</div>`;
+}
+
+function summaryText(){
+  const s=stats(),L=['CONSENT LANGUAGE PLAN'];
+  if(S.project)L.push(S.project);if(S.author)L.push(S.author);
+  L.push(today(),`${s.full} of ${s.pairs} pairings fully answered. Concerns: ${s.concern}. To check: ${s.check}. Translations to pilot: ${s.pilot}. Institutional rules: ${s.rule}.`,'');
+  S.groups.forEach(g=>{L.push(g.name.toUpperCase());if(!g.langs.length)L.push('  No languages listed yet.');
+    g.langs.forEach(l=>{L.push(`  ${l.name}: ${status(g,l)}`);flags(g,l).forEach(f=>L.push(`    ${f.p} ${f.sym==='!'?'concern':f.sym==='?'?'to check':f.sym}: ${f.text}`));const nt=S.notes[key(g,l)];if(nt)L.push('    Note: '+nt)});L.push('')});
+  L.push('Propositions',...P.map((p,i)=>`P${i+1}: ${p.t}`));
+  return L.join('\n');
+}
+
+const results=()=>{renderGrid();renderSummary()};
+const all=()=>{renderSetup();renderQuestions();results()};
+const findG=id=>S.groups.find(g=>g.id===id);
+function addLang(g,name){if(!g.langs.some(l=>l.name.toLowerCase()===name.toLowerCase())){g.langs.push({id:nid(),name});return true}return false}
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='f-group'){const v=$('in-group').value.trim();if(!v)return;
+    if(S.groups.some(g=>g.name.toLowerCase()===v.toLowerCase())){say(v+' is already listed');return}
+    S.groups.push({id:nid(),name:v,langs:[]});$('in-group').value='';all();say('Added group '+v);$('in-group').focus();return}
+  if(f.id==='f-all'){const v=$('in-all').value.trim();if(!v||!S.groups.length)return;
+    S.groups.forEach(g=>addLang(g,v));$('in-all').value='';all();say('Added '+v+' to every group');$('in-all').focus();return}
+  if(f.dataset.g){const g=findG(f.dataset.g),inp=f.querySelector('input'),v=inp.value.trim();if(!g||!v)return;
+    const ok=addLang(g,v);all();say(ok?'Added '+v+' for '+g.name:v+' is already listed for '+g.name);$('l-'+g.id)?.focus()}
+});
+
+let clearArm=0;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='quick'){S.groups.push({id:nid(),name:b.dataset.name,langs:[]});all();say('Added group '+b.dataset.name);$('in-group').focus()}
+  else if(act==='rmg'){const g=findG(b.dataset.g);S.groups=S.groups.filter(x=>x!==g);all();say('Removed group '+g.name);$('in-group').focus()}
+  else if(act==='rml'){const g=findG(b.dataset.g),l=g.langs.find(x=>x.id===b.dataset.l);g.langs=g.langs.filter(x=>x!==l);all();say('Removed '+l.name+' from '+g.name);$('l-'+g.id)?.focus()}
+  else if(b.id==='clear'){
+    if(!clearArm){b.textContent='Confirm: clear everything';clearArm=setTimeout(()=>{clearArm=0;b.textContent='Clear everything'},5000);return}
+    clearTimeout(clearArm);clearArm=0;b.textContent='Clear everything';
+    S={uid:S.uid,groups:[],answers:{},notes:{},project:'',author:'',sample:false};$('in-proj').value='';$('in-auth').value='';all();say('Cleared');$('in-group').focus()}
+  else if(b.id==='print'){$('amsg').textContent='If no print dialog opens, use your browser\'s Print command (Ctrl+P or Cmd+P). The printout shows only the grid and summary.';try{window.print()}catch(err){}}
+  else if(b.id==='copy'){const t=summaryText();
+    Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>$('amsg').textContent='Summary copied. Paste it into your notes or ethics application.',()=>$('amsg').textContent='Copying was blocked here. Use Print or save as PDF instead.')}
+});
+
+document.addEventListener('change',e=>{
+  const r=e.target;if(r.type!=='radio'||!r.dataset.k)return;
+  const k=r.dataset.k;(S.answers[k]??={})[r.dataset.p]=r.value;
+  const n=P.filter(p=>S.answers[k][p.k]).length,pg=$('pg-'+k);
+  pg.textContent=n+' of 5 answered';pg.classList.toggle('done',n===5);
+  if(r.dataset.p==='p4')$('rm-'+k).hidden=r.value!=='yes';
+  results();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.note){S.notes[t.dataset.note]=t.value;renderSummary()}
+  else if(t.id==='in-proj'){S.project=t.value;renderSummary()}
+  else if(t.id==='in-auth'){S.author=t.value;renderSummary()}
+});
+
+$('props').innerHTML=P.map((p,i)=>`<li><span class="ptag">P${i+1}</span><span><b>${esc(p.t)}</b><span class="m">${esc(p.m)}</span></span></li>`).join('');
+
+function start(d){
+  if(d&&Array.isArray(d.groups))S=d;else sample();
+  $('in-proj').value=S.project||'';$('in-auth').value=S.author||'';
+  all();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
