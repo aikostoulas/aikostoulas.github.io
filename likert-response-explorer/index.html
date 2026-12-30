@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Likert response explorer</title>
+<meta name="description" content="An interactive calculator for one Likert-type questionnaire item. The reader enters how many people chose each response, sees the distribution, median and interquartile range, compares the median with the mean, and gets a draft reporting sentence to edit and copy. Slate blue and pale grey, matching an academic blog. Also: ordinal data calculator, median and IQR tool.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jost@5/index.css">
+<style>
+:root{color-scheme:light;--base:#EBEBEF;--base2:#DCE0E6;--ink:#1C2930;--ocean:#37505d;--mist:#96A5B2;--azure:#cbd9e1;--line:#6E7F8C;--muted:#3f5561;--warm:#8a5a12;
+--head:"Inter Variable","Inter",system-ui,sans-serif;--body:"Jost Variable","Jost",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--base2);color:var(--ink);font:1.08rem/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.2;margin:0}
+h2{font-size:1.5rem}p{margin:.4rem 0 0;max-width:44rem}a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main,header,footer{max-width:1000px;margin:0 auto;padding:0 1rem}
+section{background:var(--base);border-radius:22px;padding:clamp(1.1rem,3vw,2rem);margin:1.1rem 0}
+.muted{color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:.5rem .65rem;min-height:44px;width:100%}
+button{font:600 .9rem var(--head);min-height:44px;padding:.5rem 1rem;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button.main{background:var(--ocean);border-color:var(--ocean);color:#fff}button.main:hover{background:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+label.f{display:block;font:600 .95rem var(--head)}label.f>*{display:block;margin-top:.3rem;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.embed header{display:none}.embed body{background:none}.embed main{padding:0}.embed section:first-of-type{margin-top:0}
+</style>
+<script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add("embed")</script>
+</head>
+<body>
+
+<style>
+header{padding-top:.6rem}
+header div{background:var(--ocean);color:#fff;border-radius:22px;padding:1.4rem clamp(1.2rem,4vw,2.4rem) 1.5rem}
+header h1{font-size:clamp(1.7rem,4.2vw,2.4rem)}
+header p{color:#eef2f5}
+</style>
+<header><div>
+  <h1>Likert response explorer</h1>
+  <p>Enter how many people chose each response to one questionnaire item. You'll see the median and the interquartile range (IQR), and get a sentence you can edit for your write-up.</p>
+  <p>Nothing you enter is sent anywhere.</p>
+</div></header>
+
+<main>
+<style>
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1rem}
+.set .wide{grid-column:1/-1}
+#rows{margin:1.1rem 0 0;padding:0;list-style:none}
+#rows li{display:grid;grid-template-columns:1.4rem minmax(0,16rem) 5.2rem minmax(0,1fr);gap:.6rem;align-items:center;padding:.4rem .6rem;border-radius:0}
+#rows li.mid{background:var(--azure)}
+#rows .n{font:600 1rem var(--head)}
+#rows .bar{display:flex;align-items:center;gap:.5rem;min-height:30px}
+#rows .bar i{display:block;height:26px;background:var(--mist);border-radius:0 5px 5px 0;transition:width .25s}
+#rows li.med .bar i{background:var(--ocean)}
+#rows .bar span{font-size:.98rem;white-space:nowrap}
+#rows .tag{font:600 .82rem var(--head);background:var(--ocean);color:#fff;border-radius:999px;padding:.1rem .6rem}
+#rows .tag:empty{display:none}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.98rem;margin-top:.6rem}
+.key b{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;vertical-align:-.15em;margin-right:.35rem;background:var(--azure)}
+.key b.d{background:var(--ocean)}
+@media(max-width:640px){#rows li{grid-template-columns:1rem minmax(0,1fr) 4rem;gap:.4rem;padding-inline:.3rem}#rows input{padding-inline:.4rem}#draft{min-height:15rem!important}#rows .bar{grid-column:2/-1}}
+@media(max-width:480px){.set{grid-template-columns:minmax(0,1fr)}}
+details{margin-top:1rem}summary{cursor:pointer;font:600 1rem var(--head);padding:.6rem 0}
+</style>
+<section aria-labelledby="h1">
+  <h2 id="h1">Your responses</h2>
+  <p class="muted" id="sample"></p>
+  <div class="btns" id="examples" role="group" aria-label="Examples"></div>
+  <div class="set">
+    <label class="f wide">The statement people responded to<input id="stmt" type="text"></label>
+    <label class="f">Number of response options<select id="k"><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    <label class="f">Coding<select id="dir"><option value="d">1 means strongly disagree</option><option value="a">1 means strongly agree</option></select></label>
+  </div>
+  <ol id="rows"></ol>
+  <div class="key"><span><b class="d"></b>Median response</span><span><b></b>Middle half of the responses (the IQR)</span></div>
+  <p id="total" aria-live="polite"></p>
+  <details>
+    <summary>Paste raw responses instead</summary>
+    <label class="f">Coded responses, separated by commas, spaces or new lines<textarea id="paste" rows="3" placeholder="4, 5, 3, 4, 2"></textarea></label>
+    <div class="btns"><button id="usePaste" type="button">Count these</button></div>
+    <p id="pasteMsg" aria-live="polite"></p>
+  </details>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;margin-top:1rem}
+.figs strong{display:block;font:600 3.2rem/1 var(--head);color:var(--ocean)}
+.figs h3{font-size:1rem;margin-bottom:.4rem}
+@media(max-width:560px){.figs{grid-template-columns:minmax(0,1fr)}}
+#draft{field-sizing:content;min-height:9rem;margin-top:.9rem;line-height:1.55;resize:vertical}
+</style>
+<section aria-labelledby="h2">
+  <h2 id="h2">What the responses show</h2>
+  <div class="figs">
+    <div><h3>Median</h3><strong id="med"></strong><p id="medT"></p></div>
+    <div><h3>IQR</h3><strong id="iqr"></strong><p id="iqrT"></p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h3">
+  <h2 id="h3">A sentence for your write-up</h2>
+  <p id="why" class="muted"></p>
+  <textarea id="draft" aria-label="Draft reporting sentence"></textarea>
+  <div class="btns"><button class="main" id="copy" type="button">Copy</button><button id="redraft" type="button">Redraft from the data</button></div>
+  <p id="msg" aria-live="polite"></p>
+  <p id="caution"></p>
+</section>
+
+<style>
+#line{position:relative;height:132px;margin:1.2rem 1.6rem .4rem}
+#line::before{content:"";position:absolute;left:0;right:0;top:66px;height:3px;background:var(--mist)}
+#line span{position:absolute;transform:translateX(-50%);text-align:center;transition:left .15s;white-space:nowrap;font:600 .92rem/1.2 var(--head)}
+#line .t{top:54px;width:28px;height:28px;line-height:25px;border-radius:50%;background:#fff;border:1.5px solid var(--line)}
+#line .md{top:10px;color:var(--ocean)}#line .mn{top:90px;color:var(--warm)}
+#line .md::after,#line .mn::before{content:"";display:block;width:3px;height:20px;margin:2px auto;background:currentColor}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--ocean)}
+</style>
+<section aria-labelledby="h4">
+  <h2 id="h4">What about the mean?</h2>
+  <p id="meanT"></p>
+  <p>To calculate it, you have to assume that every step on the scale is the same size. The questionnaire doesn't tell you that. Move the slider to see what happens if the two end options are further from their neighbours.</p>
+  <div id="line" aria-hidden="true"></div>
+  <label class="f"><span id="gapL" style="margin:0;font-weight:600"></span><input id="gap" type="range" min="1" max="3" step="0.25"></label>
+  <p id="gapT" aria-live="polite"></p>
+</section>
+
+<style>
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem;margin-top:1.2rem}
+.cols{display:flex;align-items:flex-end;gap:5px;height:130px;border-bottom:2px solid var(--line)}
+.cols i{flex:1;background:var(--mist);border-radius:4px 4px 0 0}.cols i.m{background:var(--ocean)}
+.nums{display:flex;gap:5px;font-size:.95rem}.nums span{flex:1;text-align:center}
+.trio h3{font-size:1.08rem;margin-top:.7rem}
+@media(max-width:640px){.trio{grid-template-columns:minmax(0,1fr)}.cols{height:100px}}
+</style>
+<section aria-labelledby="h5">
+  <h2 id="h5">Same median, different story</h2>
+  <p>Each of these made-up groups has 20 respondents, a median of 3 and a mean of 3. Only the IQR and the shape tell them apart.</p>
+  <div class="trio" id="trio"></div>
+</section>
+</main>
+
+<style>footer{padding-bottom:2rem;font-size:1rem}</style>
+<footer>
+  <p>Quartiles are the medians of the lower and upper halves of the data; SPSS and Excel use slightly different methods, so small differences are normal.</p>
+  <p>Based on <a target="_top" href="https://achilleaskostoulas.com/2014/02/23/how-to-interpret-ordinal-data/">How to interpret ordinal data</a> and <a target="_top" href="https://achilleaskostoulas.com/2013/02/13/on-likert-scales-ordinal-data-and-mean-values/">Can you take the mean of Likert scale data?</a> by Achilleas Kostoulas.</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const L={4:['Strongly disagree','Disagree','Agree','Strongly agree'],
+5:['Strongly disagree','Disagree','Neither agree nor disagree','Agree','Strongly agree'],
+6:['Strongly disagree','Disagree','Slightly disagree','Slightly agree','Agree','Strongly agree'],
+7:['Strongly disagree','Disagree','Slightly disagree','Neither agree nor disagree','Slightly agree','Agree','Strongly agree']};
+const EX=[
+ {name:'Fish fingers',dir:'a',counts:[1,1,2,3,3],stmt:'fish fingers and custard taste great'},
+ {name:'Broad agreement',dir:'d',counts:[1,2,5,34,8],stmt:'group work helps students learn'},
+ {name:'Divided opinion',dir:'d',counts:[16,12,6,12,14],stmt:'the new textbook is better than the old one'}];
+const defaults=(k,dir)=>dir==='a'?[...L[k]].reverse():[...L[k]];
+const fromEx=e=>({k:5,dir:e.dir,labels:defaults(5,e.dir),counts:[...e.counts],stmt:e.stmt,gap:1,text:'',edited:false,sample:true});
+let S=fromEx(EX[0]);
+
+const fmt=x=>String(+x.toFixed(2));
+const pct=(a,n)=>Math.round(100*a/n)+'%';
+const q=s=>'‘'+(s.trim()||'unnamed option')+'’';
+
+function stats(c){
+  const n=c.reduce((a,b)=>a+b,0);
+  const at=i=>{let s=0;for(let j=0;j<c.length;j++){s+=c[j];if(i<s)return j+1}};
+  const mid=(a,len)=>len%2?at(a+(len-1)/2):(at(a+len/2-1)+at(a+len/2))/2;
+  if(!n)return{n};
+  const h=Math.floor(n/2),r={n,med:mid(0,n),mean:c.reduce((a,b,i)=>a+b*(i+1),0)/n};
+  if(n>=4){r.q1=mid(0,h);r.q3=mid(n-h,h);r.iqr=r.q3-r.q1}
+  return r;
+}
+const named=v=>Number.isInteger(v)?q(S.labels[v-1]):'between '+q(S.labels[Math.floor(v)-1])+' and '+q(S.labels[Math.ceil(v)-1]);
+
+function report(s){
+  const k=S.k,c=S.counts,n=s.n,half=Math.floor(k/2);
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const std=S.labels.every((l,i)=>l===defaults(k,S.dir)[i]);
+  const side=(from,to,noun,verb)=>({n:sum(c.slice(from,to)),noun,verb:std?verb:'chose '+S.labels.slice(from,to).map(q).join(' or ')});
+  const D=['disagreement','expressed some level of disagreement'],A=['agreement','expressed some level of agreement'];
+  const lo=side(0,half,...(S.dir==='d'?D:A)),hi=side(k-half,k,...(S.dir==='d'?A:D));
+  const big=hi.n>=lo.n?hi:lo,small=big===hi?lo:hi;
+  const topic=S.stmt.trim().replace(/[.\s]+$/,'')||'…';
+  const f=`(Mdn = ${fmt(s.med)}, IQR = ${fmt(s.iqr)})`,np=x=>`(n = ${x.n}, ${pct(x.n,n)})`;
+  const code=` Responses were coded from 1 (${S.labels[0]}) to ${k} (${S.labels[k-1]}).`;
+  let t,w;
+  if(s.iqr>=2&&small.n/n>=.35){
+    const near=(big.n-small.n)/n<=.1;
+    w='Both sides of the scale have at least 35% of the responses and the IQR is 2 or more, so the draft describes a division and doesn’t lead with the median.';
+    t=`Opinion seems to be divided about whether ${topic}. Many respondents ${np(big)} ${big.verb}. However, ${near?'a roughly equal number':'a smaller but sizeable group'} ${np(small)} ${small.verb} ${f}.`;
+  }else if(s.iqr<=1&&big.n/n>.5){
+    w='More than half of the responses are on one side and the IQR is 1 or less, so the draft describes consensus.';
+    t=std?`Most respondents ${np(big)} indicated ${big.noun} with the idea that ${topic} ${f}.`:`When asked whether ${topic}, most respondents ${np(big)} ${big.verb} ${f}.`;
+  }else if(s.iqr<=1){
+    w='The IQR is 1 or less, but neither side has more than half of the responses, so the draft describes where they cluster.';
+    const a=Math.floor(s.q1),b=Math.ceil(s.q3);
+    t=`When asked whether ${topic}, respondents’ answers clustered ${a===b?'around '+q(S.labels[a-1]):'between '+q(S.labels[a-1])+' and '+q(S.labels[b-1])} ${f}.`;
+  }else if(big.n/n>.5){
+    w='More than half of the responses are on one side, but the IQR is above 1, so the draft reports the tendency and the variation.';
+    t=`Over half of the respondents ${np(big)} ${big.verb}${std?' with the idea that '+topic:' when asked whether '+topic}, although responses varied ${f}.`;
+  }else{
+    w='The IQR is above 1 and there is no clear majority or two-way split, so the draft describes a spread.';
+    t=`Responses were spread across the scale when participants were asked whether ${topic}: some ${np(big)} ${big.verb}, while others ${np(small)} ${small.verb} ${f}.`;
+  }
+  return{t:t+code,w};
+}
+
+function build(){
+  $('k').value=S.k;$('dir').value=S.dir;$('stmt').value=S.stmt;$('gap').value=S.gap;
+  $('rows').innerHTML=S.labels.map((_,i)=>`<li><span class="n">${i+1}</span><input type="text" id="l${i}" aria-label="Label for response ${i+1}"><input type="number" id="c${i}" min="0" max="99999" step="1" inputmode="numeric" aria-label="Number of people who chose response ${i+1}"><div class="bar"><i></i><span></span><b class="tag"></b></div></li>`).join('');
+  S.labels.forEach((l,i)=>{
+    $('l'+i).value=l;$('c'+i).value=S.counts[i];
+    $('l'+i).oninput=e=>{S.labels[i]=e.target.value;change()};
+    $('c'+i).oninput=e=>{S.counts[i]=Math.min(99999,Math.max(0,Math.floor(+e.target.value||0)));change()};
+    $('c'+i).onblur=e=>{e.target.value=S.counts[i]};
+  });
+  draw();
+}
+function change(){S.sample=false;draw()}
+
+function draw(){
+  const s=stats(S.counts),n=s.n,max=Math.max(1,...S.counts),ok=n>=4;
+  $('sample').textContent=S.sample?'These figures are a made-up example. Change them, or try another.':'Try an example:';
+  [...$('rows').children].forEach((li,i)=>{
+    const v=i+1,c=S.counts[i];
+    const isMed=n>0&&(v===Math.floor(s.med)||v===Math.ceil(s.med));
+    li.className=(ok&&v>=Math.floor(s.q1)&&v<=Math.ceil(s.q3)?'mid ':'')+(isMed?'med':'');
+    li.querySelector('i').style.width=62*c/max+'%';
+    li.querySelector('.bar span').textContent=n?pct(c,n):'';
+    li.querySelector('.tag').textContent=isMed&&Number.isInteger(s.med)?'Median':isMed&&v===Math.ceil(s.med)?'Median '+fmt(s.med):'';
+  });
+  $('total').textContent=n===1?'1 response in total.':n+' responses in total.';
+  $('med').textContent=n?fmt(s.med):'–';
+  $('medT').textContent=!n?'Enter some responses to see the median.':Number.isInteger(s.med)?`The response in the middle, when all ${n} are put in order, is ${named(s.med)}.`:`The two middle responses differ, so the median falls ${named(s.med)}.`;
+  $('iqr').textContent=ok?fmt(s.iqr):'–';
+  $('iqrT').textContent=!ok?'You need at least four responses.':`The middle half of the responses runs from ${fmt(s.q1)} to ${fmt(s.q3)}. `+(s.iqr<=1?'They are close together.':'They are spread out. Look at the bars to see whether opinion is divided or just varied.');
+  // draft
+  if(ok){
+    const r=report(s);$('why').textContent=r.w+' These cut-offs are rules of thumb, not a statistical test.';
+    if(!S.edited)S.text=r.t;
+  }else{$('why').textContent='Enter at least four responses to get a draft.';if(!S.edited)S.text=''}
+  if(document.activeElement!==$('draft')||!S.edited)$('draft').value=S.text;
+  $('msg').textContent=S.edited?'You’ve edited this text, so it no longer follows the data. Use “Redraft from the data” to start again.':'';
+  $('caution').textContent=ok?(n<20?`With only ${n} respondents, each person counts for about ${pct(1,n)}, so treat percentages with care. `:'')+'This is one item. A group of related items gives firmer evidence than any single one.':'';
+  // mean
+  const pos=[0];for(let i=1;i<S.k;i++)pos.push(pos[i-1]+(i===1||i===S.k-1?S.gap:1));
+  const end=pos[S.k-1],P=x=>100*x/end;
+  $('gapL').textContent=S.gap===1?'End options: the same distance as the others':`End options: ${fmt(S.gap)} times as far from their neighbours`;
+  if(!n){$('meanT').textContent='Enter some responses to compare the mean with the median.';$('line').innerHTML='';$('gapT').textContent='';return}
+  $('meanT').textContent=`The mean of these responses is ${fmt(s.mean)}`+(Math.abs(s.mean-s.med)<.005?', the same as the median.':`, while the median is ${fmt(s.med)}.`);
+  const mp=S.counts.reduce((a,c,i)=>a+c*pos[i],0)/n;
+  const dp=(pos[Math.floor(s.med)-1]+pos[Math.ceil(s.med)-1])/2;
+  $('line').innerHTML=pos.map((p,i)=>`<span class="t" style="left:${P(p)}%">${i+1}</span>`).join('')+`<span class="md" style="left:${P(dp)}%">median</span><span class="mn" style="left:${P(mp)}%">mean</span>`;
+  let j=0;while(j<S.k-2&&mp>pos[j+1]+1e-9)j++;
+  const share=(mp-pos[j])/(pos[j+1]-pos[j]);
+  const where=share<.005?'exactly on '+q(S.labels[j]):share>.995?'exactly on '+q(S.labels[j+1]):`${Math.round(share*100)}% of the way from ${q(S.labels[j])} to ${q(S.labels[j+1])}`;
+  $('gapT').textContent=`With this spacing, the mean falls ${where}. The median is still ${Number.isInteger(s.med)?named(s.med):named(s.med)}, whatever the spacing.`;
+}
+
+$('examples').innerHTML=EX.map((e,i)=>`<button type="button" data-i="${i}">${e.name}</button>`).join('')+'<button type="button" data-i="x">Clear</button>';
+$('examples').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;
+  if(i==='x')S={...S,counts:S.counts.map(()=>0),stmt:'',text:'',edited:false,sample:false};else S=fromEx(EX[i]);build()};
+$('k').onchange=e=>{const k=+e.target.value;S={...S,k,labels:defaults(k,S.dir),counts:Array(k).fill(0),sample:false};build()};
+$('dir').onchange=e=>{S.dir=e.target.value;S.labels.reverse();S.counts.reverse();S.sample=false;build()};
+$('stmt').oninput=e=>{S.stmt=e.target.value;change()};
+$('gap').oninput=e=>{S.gap=+e.target.value;draw()};
+$('draft').oninput=e=>{S.text=e.target.value;S.edited=true;draw()};
+$('redraft').onclick=()=>{S.edited=false;draw()};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('draft').value)}catch{ $('draft').select();ok=document.execCommand('copy')}$('msg').textContent=ok?'Copied.':'Copying was blocked. The text is selected, so you can copy it yourself.'};
+$('usePaste').onclick=()=>{
+  const t=$('paste').value.split(/[\s,;]+/).filter(Boolean),c=Array(S.k).fill(0);let bad=0;
+  t.forEach(x=>{/^\d+$/.test(x)&&+x>=1&&+x<=S.k?c[+x-1]++:bad++});
+  const good=t.length-bad;
+  if(good){S.counts=c;S.sample=false;build()}
+  $('pasteMsg').textContent=!good?`No whole numbers from 1 to ${S.k} found, so nothing has changed.`:`Counted ${good}.`+(bad?` Ignored ${bad} that ${bad===1?'was':'were'} not a whole number from 1 to ${S.k}.`:'');
+};
+$('trio').innerHTML=[['Consensus',[0,3,14,3,0],'Most people chose the middle option.'],['Spread out',[4,4,4,4,4],'Every option was equally popular.'],['Divided',[9,0,2,0,9],'Most people chose one end or the other. “Undecided on average” would be misleading.']].map(([h,c,t])=>{const s=stats(c);
+  return `<div><div class="cols" aria-hidden="true">${c.map((v,i)=>`<i class="${i===2?'m':''}" style="height:${100*v/14}%"></i>`).join('')}</div><div class="nums" aria-hidden="true">${c.map((_,i)=>`<span>${i+1}</span>`).join('')}</div><h3>${h}: IQR ${fmt(s.iqr)}</h3><p>${t}</p></div>`}).join('');
+
+const start=d=>{if(d&&d.S&&Array.isArray(d.S.counts)){S=d.S;$('paste').value=d.p||''}build()};
+window.claude?.hot?.snapshot?.(()=>({S,p:$('paste').value}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
